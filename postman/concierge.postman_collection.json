@@ -735,7 +735,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": \"\",\n  \"triggerId\": \"\",\n  \"offerId\": \"\",\n  \"context\": \"\"\n}",
+              "raw": "{\n  \"userId\": \"\",\n  \"triggerId\": \"\",\n  \"offerId\": \"\",\n  \"context\": \"\",\n  \"idempotencyKey\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -773,7 +773,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\",\n  \"event\": \"\",\n  \"data\": {}\n}",
+              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\",\n  \"leadId\": \"\",\n  \"event\": \"\",\n  \"data\": {},\n  \"idempotencyKey\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -811,7 +811,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"discordUserId\": \"\",\n  \"externalId\": \"\"\n}",
+              "raw": "{\n  \"discordUserId\": \"\",\n  \"externalId\": \"\",\n  \"idempotencyKey\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -849,7 +849,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\"\n}",
+              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\",\n  \"idempotencyKey\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -857,6 +857,97 @@
               }
             },
             "description": "Refetch a member's enrichment now (bypasses the TTL cache)"
+          }
+        },
+        {
+          "name": "Unlink a member from your app user id (by discordUserId or externalId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/unlink",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "unlink"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discordUserId\": \"\",\n  \"externalId\": \"\",\n  \"idempotencyKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Unlink a member from your app user id (by discordUserId or externalId)"
+          }
+        },
+        {
+          "name": "Delete all sales data about a member (they stay opted out). Pass \"-\" as discordUserId and externalId in the body or ?externalId= to match by your app id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/members/:discordUserId/delete-data",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "members",
+                ":discordUserId",
+                "delete-data"
+              ],
+              "query": [
+                {
+                  "key": "externalId",
+                  "value": "",
+                  "description": "Your app user id (instead of discordUserId)",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "discordUserId",
+                  "value": "",
+                  "description": "Discord user ID, or \"-\" with externalId"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"\",\n  \"idempotencyKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Delete all sales data about a member (they stay opted out). Pass \"-\" as discordUserId and externalId in the body or ?externalId= to match by your app id"
           }
         },
         {
@@ -887,7 +978,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leadId\": \"\",\n  \"userId\": \"\",\n  \"email\": \"\",\n  \"startsAt\": \"\"\n}",
+              "raw": "{\n  \"leadId\": \"\",\n  \"userId\": \"\",\n  \"email\": \"\",\n  \"startsAt\": \"\",\n  \"idempotencyKey\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

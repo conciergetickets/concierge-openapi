@@ -2611,6 +2611,11 @@
                   "context": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
                   }
                 },
                 "required": [
@@ -2685,15 +2690,26 @@
                     "maxLength": 200,
                     "description": "Instead of userId: your app user id linked via /link"
                   },
+                  "leadId": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "description": "Instead of userId: the `lead` query param every tracked sales link carries (?lead=<id>). Identifies the Discord member even if they sign up without Discord. Sent together with externalId, the two are linked for later events."
+                  },
                   "event": {
                     "type": "string",
-                    "maxLength": 64
+                    "maxLength": 64,
+                    "description": "Events listed in config.goalEvents mark the goal reached: goalMessage is posted and the room closes after goalCloseAfterMinutes (response goalReached: true)."
                   },
                   "data": {
                     "type": "object",
                     "properties": {},
                     "additionalProperties": true,
-                    "description": "Event data"
+                    "description": "Event data. For event \"converted\": { plan (offer id or name, required), billingPeriod?: monthly|annual|one_time, amountCents?, currency? } marks the lead CONVERTED exactly like a payment webhook (convertedAt, revenue, sales.lead.converted webhook, funnel, attribution)."
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
                   }
                 },
                 "required": [
@@ -2766,6 +2782,11 @@
                   "externalId": {
                     "type": "string",
                     "maxLength": 200
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
                   }
                 },
                 "required": [
@@ -2851,6 +2872,11 @@
                   "externalId": {
                     "type": "string",
                     "maxLength": 200
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
                   }
                 },
                 "additionalProperties": false
@@ -2912,6 +2938,192 @@
         ]
       }
     },
+    "/api/v1/ext/{guildId}/sales/unlink": {
+      "post": {
+        "summary": "Unlink a member from your app user id (by discordUserId or externalId)",
+        "tags": [
+          "sales"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "discordUserId": {
+                    "type": "string",
+                    "pattern": "^\\d{17,20}$"
+                  },
+                  "externalId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "userId": {
+                      "type": "string"
+                    },
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/sales/members/{discordUserId}/delete-data": {
+      "post": {
+        "summary": "Delete all sales data about a member (they stay opted out). Pass \"-\" as discordUserId and externalId in the body or ?externalId= to match by your app id",
+        "tags": [
+          "sales"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "discordUserId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Discord user ID, or \"-\" with externalId"
+          },
+          {
+            "name": "externalId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Your app user id (instead of discordUserId)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "externalId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "userId": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": true,
+                      "description": "Counts of deleted rows"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v1/ext/{guildId}/sales/booked": {
       "post": {
         "summary": "Mark a lead as having booked a call",
@@ -2938,6 +3150,11 @@
                   "startsAt": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
                   }
                 },
                 "additionalProperties": false
