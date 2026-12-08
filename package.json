@@ -1,0 +1,8 @@
+{
+  "name": "concierge-openapi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-ext.mjs && node scripts/build-postman.mjs && node scripts/build-tools-md.mjs"
+  }
+}

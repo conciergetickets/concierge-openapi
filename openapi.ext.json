@@ -1,0 +1,2590 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Concierge API",
+    "version": "1.0.0",
+    "description": "Concierge — Discord-native customer support SaaS.\n\nTwo auth modes:\n- **Dashboard JWT**: Bearer token from `POST /api/v1/auth/callback`. Used by the dashboard.\n  Mounted at `/api/v1/guilds/{guildId}/...`\n- **API key**: Bearer `conc_...` token created via `POST /api/v1/guilds/{guildId}/apikeys`. Used by external integrations.\n  Mounted at `/api/v1/ext/{guildId}/...` (subset: tickets, agents, kb, transcripts, analytics, csat, customers, tags).\n\nFor configuration changes, prefer the dashboard JWT path (more endpoints exposed). The MCP transport at `/api/v1/guilds/{guildId}/mcp` is the easiest way for an AI agent to manage the server.\n\nSite admin endpoints (`/api/v1/admin/...`) require the `X-Admin-Secret` header.\n\n## Schema conventions\nEvery model has three associated component schemas:\n- `<Model>` — full canonical record (with read-only ids, timestamps, counters).\n- `<Model>Create` — payload for `POST` (read-only fields stripped).\n- `<Model>Update` — payload for `PATCH` (all fields optional).\n\nAll error responses follow the `Error` schema: `{ error: string, code?: string }`."
+  },
+  "servers": [
+    {
+      "url": "https://api.conciergetickets.net",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "agents",
+      "description": "Agent management, workload, schedules, skills"
+    },
+    {
+      "name": "analytics",
+      "description": "Detailed analytics + exports"
+    },
+    {
+      "name": "csat",
+      "description": "Customer satisfaction surveys"
+    },
+    {
+      "name": "customers",
+      "description": "Customer profiles, notes, VIP flags"
+    },
+    {
+      "name": "kb",
+      "description": "Knowledge base articles"
+    },
+    {
+      "name": "tags",
+      "description": "Ticket tags"
+    },
+    {
+      "name": "tickets",
+      "description": "Ticket lifecycle, listing, and per-ticket actions (claim/snooze/reopen/etc.)"
+    },
+    {
+      "name": "transcripts",
+      "description": "Closed-ticket transcripts"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "conc_..."
+      }
+    },
+    "parameters": {
+      "GuildId": {
+        "name": "guildId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Discord guild (server) ID"
+      }
+    },
+    "schemas": {
+      "Agent": {
+        "type": "object",
+        "description": "Concierge Agent record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Agent UUID.",
+            "readOnly": true
+          },
+          "guildId": {
+            "type": "string",
+            "description": "Guild this agent serves.",
+            "readOnly": true
+          },
+          "userId": {
+            "type": "string",
+            "description": "Discord user ID.",
+            "example": "1109876543210987654"
+          },
+          "username": {
+            "type": "string",
+            "description": "Cached Discord username.",
+            "example": "support.bot"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "AGENT",
+              "SENIOR",
+              "ADMIN"
+            ],
+            "description": "Agent permission tier — AGENT / SENIOR / ADMIN.",
+            "default": "AGENT"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ONLINE",
+              "BUSY",
+              "AWAY",
+              "OFFLINE"
+            ],
+            "description": "Availability — ONLINE, BUSY, AWAY, OFFLINE.",
+            "default": "OFFLINE"
+          },
+          "workloadCap": {
+            "type": "integer",
+            "description": "Maximum concurrent tickets this agent can hold.",
+            "minimum": 0,
+            "default": 10
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Skill keywords used by skill-based routing.",
+            "default": []
+          },
+          "totalResolved": {
+            "type": "integer",
+            "description": "Lifetime resolved-ticket count.",
+            "default": 0,
+            "readOnly": true
+          },
+          "avgResponseTime": {
+            "type": "integer",
+            "description": "Average first-response time in seconds.",
+            "default": 0,
+            "readOnly": true
+          },
+          "avgCsatScore": {
+            "type": "number",
+            "description": "Average CSAT score (1-5).",
+            "default": 0,
+            "readOnly": true
+          },
+          "schedule": {
+            "description": "On-call schedule (timezone + weekly slots, JSON).",
+            "default": {}
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone string (e.g. \"America/New_York\").",
+            "default": "UTC"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            }
+          }
+        },
+        "required": [
+          "guildId",
+          "userId",
+          "username",
+          "updatedAt"
+        ]
+      },
+      "CSATResponse": {
+        "type": "object",
+        "description": "Concierge CSATResponse record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Response UUID.",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string",
+            "description": "Source ticket UUID (nullable — survives ticket deletion).",
+            "nullable": true
+          },
+          "guildId": {
+            "type": "string",
+            "readOnly": true
+          },
+          "ticketNumber": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "description": "Customer rating, 1 (worst) to 5 (best).",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "feedback": {
+            "type": "string",
+            "description": "Optional free-text feedback.",
+            "example": "Quick and helpful, thanks!",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "guildId",
+          "ticketNumber",
+          "userId",
+          "rating"
+        ]
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "Discord user ID."
+          },
+          "username": {
+            "type": "string",
+            "description": "Cached Discord username."
+          },
+          "vip": {
+            "type": "boolean",
+            "description": "VIP flag."
+          },
+          "tier": {
+            "type": "string",
+            "description": "Free-form tier label."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone."
+          },
+          "totalTickets": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "additionalProperties": false,
+        "description": "Aggregated customer profile (denormalized from tickets)."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code (optional)."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "description": "Standard error envelope."
+      },
+      "FollowUp": {
+        "type": "object",
+        "description": "Concierge FollowUp record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "guildId": {
+            "type": "string",
+            "readOnly": true
+          },
+          "userId": {
+            "type": "string"
+          },
+          "sendAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sent": {
+            "type": "boolean",
+            "default": false
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticketId",
+          "guildId",
+          "userId",
+          "sendAt",
+          "message"
+        ]
+      },
+      "KBArticle": {
+        "type": "object",
+        "description": "Concierge KBArticle record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Article UUID.",
+            "readOnly": true
+          },
+          "guildId": {
+            "type": "string",
+            "readOnly": true
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug (unique within guild).",
+            "example": "how-to-reset-password",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Article title.",
+            "example": "How to reset your password"
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown body."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form tag strings.",
+            "default": []
+          },
+          "status": {
+            "type": "string",
+            "description": "Publication state — \"draft\", \"published\", or \"archived\".",
+            "default": "published"
+          },
+          "viewCount": {
+            "type": "integer",
+            "description": "Total views.",
+            "default": 0,
+            "readOnly": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Source link if imported.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "embeddingRef": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "guildId",
+          "title",
+          "content",
+          "updatedAt"
+        ]
+      },
+      "KBArticleCreate": {
+        "type": "object",
+        "description": "Payload for creating a KBArticle. Server-managed fields are omitted.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "URL slug (unique within guild).",
+            "example": "how-to-reset-password",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Article title.",
+            "example": "How to reset your password"
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown body."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form tag strings.",
+            "default": []
+          },
+          "status": {
+            "type": "string",
+            "description": "Publication state — \"draft\", \"published\", or \"archived\".",
+            "default": "published"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Source link if imported.",
+            "nullable": true
+          },
+          "embeddingRef": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "KBArticleUpdate": {
+        "type": "object",
+        "description": "Partial update for KBArticle. Every property is optional.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "URL slug (unique within guild).",
+            "example": "how-to-reset-password",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Article title.",
+            "example": "How to reset your password",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown body.",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form tag strings.",
+            "default": []
+          },
+          "status": {
+            "type": "string",
+            "description": "Publication state — \"draft\", \"published\", or \"archived\".",
+            "default": "published",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Source link if imported.",
+            "nullable": true
+          },
+          "embeddingRef": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScheduledResponse": {
+        "type": "object",
+        "description": "Concierge ScheduledResponse record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "sendAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sent": {
+            "type": "boolean",
+            "default": false
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "ticketId",
+          "content",
+          "sendAt",
+          "createdBy"
+        ]
+      },
+      "Ticket": {
+        "type": "object",
+        "description": "Concierge Ticket record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Internal UUID for the ticket.",
+            "example": "b3c8e9d4-2f5a-4f6c-9c1e-0a1b2c3d4e5f",
+            "readOnly": true
+          },
+          "number": {
+            "type": "integer",
+            "description": "Sequential ticket number, scoped per guild.",
+            "example": 1024
+          },
+          "guildId": {
+            "type": "string",
+            "description": "Guild this ticket belongs to.",
+            "readOnly": true
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Discord thread ID if the ticket lives in a thread.",
+            "nullable": true
+          },
+          "userChannelId": {
+            "type": "string",
+            "description": "Discord channel ID for ticket-as-channel mode.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp (ISO-8601).",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last modification timestamp (ISO-8601).",
+            "readOnly": true
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closure timestamp (null while open).",
+            "nullable": true,
+            "readOnly": true
+          },
+          "userId": {
+            "type": "string",
+            "description": "Discord user ID of the customer who opened the ticket.",
+            "example": "1109876543210987654"
+          },
+          "username": {
+            "type": "string",
+            "description": "Cached Discord username at the time of opening.",
+            "example": "jane.doe"
+          },
+          "userAvatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Currently assigned/claiming agent (UUID).",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "SNOOZED",
+              "WAITING_ON_CUSTOMER",
+              "WAITING_ON_AGENT",
+              "ESCALATED",
+              "MERGED",
+              "CLOSED",
+              "COMPLETED"
+            ],
+            "description": "Lifecycle state. OPEN means active, CLOSED is finalized, COMPLETED is resolved.",
+            "default": "OPEN"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ],
+            "description": "Routing & SLA priority (LOW / MEDIUM / HIGH / URGENT).",
+            "default": "MEDIUM"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Ticket category (relates to Category).",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form tag strings.",
+            "default": [],
+            "example": [
+              "billing",
+              "refund"
+            ]
+          },
+          "snoozedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When set, the ticket auto-resumes at this time.",
+            "nullable": true
+          },
+          "mergedIntoId": {
+            "type": "string",
+            "nullable": true
+          },
+          "splitFromId": {
+            "type": "string",
+            "nullable": true
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "When true, the ticket channel is read-only.",
+            "default": false
+          },
+          "githubIssueUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiSummary": {
+            "type": "string",
+            "description": "AI-generated summary of the conversation so far.",
+            "nullable": true
+          },
+          "aiSentiment": {
+            "type": "string",
+            "description": "Latest sentiment label (positive/neutral/negative).",
+            "nullable": true
+          },
+          "aiIntent": {
+            "type": "string",
+            "nullable": true
+          },
+          "panelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiConfidence": {
+            "type": "number",
+            "nullable": true
+          },
+          "aiHandled": {
+            "type": "boolean",
+            "default": false,
+            "readOnly": true
+          },
+          "aiResponseCount": {
+            "type": "integer",
+            "default": 0,
+            "readOnly": true
+          },
+          "nudgeCount": {
+            "type": "integer",
+            "default": 0,
+            "readOnly": true
+          },
+          "lastNudgeAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "csatRemindersSent": {
+            "type": "integer",
+            "default": 0,
+            "readOnly": true
+          },
+          "firstResponseAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the first agent reply was sent.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "slaBreached": {
+            "type": "boolean",
+            "description": "True once an SLA target was missed.",
+            "default": false,
+            "readOnly": true
+          },
+          "anonymousId": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentDifficulty": {
+            "type": "integer",
+            "nullable": true
+          },
+          "isVip": {
+            "type": "boolean",
+            "description": "Customer is flagged VIP — affects priority and routing.",
+            "default": false
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true
+          },
+          "aiPaused": {
+            "type": "boolean",
+            "description": "When true, AI auto-replies are suppressed for this ticket.",
+            "default": false
+          },
+          "extractedData": {
+            "description": "Structured fields extracted by AI (JSON object).",
+            "default": {}
+          },
+          "formData": {
+            "description": "User-submitted form values (JSON object keyed by field id).",
+            "default": {}
+          },
+          "transcriptUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "messagesPurgeAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "csatResponse": {
+            "$ref": "#/components/schemas/CSATResponse",
+            "nullable": true
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketActivity"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketMessage"
+            }
+          },
+          "transcript": {
+            "$ref": "#/components/schemas/Transcript",
+            "nullable": true
+          },
+          "scheduledResponses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledResponse"
+            }
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUp"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "guildId",
+          "updatedAt",
+          "userId",
+          "username"
+        ]
+      },
+      "TicketActivity": {
+        "type": "object",
+        "description": "Concierge TicketActivity record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "details": {
+            "nullable": true
+          }
+        },
+        "required": [
+          "ticketId",
+          "actorId",
+          "action"
+        ]
+      },
+      "TicketMessage": {
+        "type": "object",
+        "description": "Concierge TicketMessage record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Internal UUID.",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string",
+            "description": "Parent ticket UUID."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "authorId": {
+            "type": "string",
+            "description": "Discord user ID of the author (or bot/system ID)."
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER",
+              "AGENT",
+              "AI",
+              "SYSTEM"
+            ],
+            "description": "Who sent it — CUSTOMER, AGENT, AI, or SYSTEM."
+          },
+          "content": {
+            "type": "string",
+            "description": "Message body. Discord limit is 2000 characters.",
+            "maxLength": 2000,
+            "example": "Thanks — I can help with that."
+          },
+          "internal": {
+            "type": "boolean",
+            "description": "When true, this message is an internal note (not visible to customer).",
+            "default": false
+          },
+          "discordMessageId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "ticketId",
+          "authorId",
+          "authorName",
+          "role",
+          "content"
+        ]
+      },
+      "TicketTag": {
+        "type": "object",
+        "description": "Concierge TicketTag record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Tag UUID.",
+            "readOnly": true
+          },
+          "guildId": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Tag name (unique within guild)."
+          },
+          "color": {
+            "type": "string",
+            "description": "Hex color.",
+            "default": "#5865F2",
+            "example": "#5865F2"
+          },
+          "emoji": {
+            "type": "string",
+            "description": "Optional Discord emoji.",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "guildId",
+          "name"
+        ]
+      },
+      "TicketUpdate": {
+        "type": "object",
+        "description": "Partial update for Ticket. Every property is optional.",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "description": "Sequential ticket number, scoped per guild.",
+            "example": 1024,
+            "nullable": true
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Discord thread ID if the ticket lives in a thread.",
+            "nullable": true
+          },
+          "userChannelId": {
+            "type": "string",
+            "description": "Discord channel ID for ticket-as-channel mode.",
+            "nullable": true
+          },
+          "userId": {
+            "type": "string",
+            "description": "Discord user ID of the customer who opened the ticket.",
+            "example": "1109876543210987654",
+            "nullable": true
+          },
+          "username": {
+            "type": "string",
+            "description": "Cached Discord username at the time of opening.",
+            "example": "jane.doe",
+            "nullable": true
+          },
+          "userAvatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Currently assigned/claiming agent (UUID).",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "SNOOZED",
+              "WAITING_ON_CUSTOMER",
+              "WAITING_ON_AGENT",
+              "ESCALATED",
+              "MERGED",
+              "CLOSED",
+              "COMPLETED"
+            ],
+            "description": "Lifecycle state. OPEN means active, CLOSED is finalized, COMPLETED is resolved.",
+            "default": "OPEN",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ],
+            "description": "Routing & SLA priority (LOW / MEDIUM / HIGH / URGENT).",
+            "default": "MEDIUM",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Ticket category (relates to Category).",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form tag strings.",
+            "default": [],
+            "example": [
+              "billing",
+              "refund"
+            ]
+          },
+          "snoozedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When set, the ticket auto-resumes at this time.",
+            "nullable": true
+          },
+          "mergedIntoId": {
+            "type": "string",
+            "nullable": true
+          },
+          "splitFromId": {
+            "type": "string",
+            "nullable": true
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "When true, the ticket channel is read-only.",
+            "default": false,
+            "nullable": true
+          },
+          "githubIssueUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiSummary": {
+            "type": "string",
+            "description": "AI-generated summary of the conversation so far.",
+            "nullable": true
+          },
+          "aiSentiment": {
+            "type": "string",
+            "description": "Latest sentiment label (positive/neutral/negative).",
+            "nullable": true
+          },
+          "aiIntent": {
+            "type": "string",
+            "nullable": true
+          },
+          "panelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiConfidence": {
+            "type": "number",
+            "nullable": true
+          },
+          "anonymousId": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentDifficulty": {
+            "type": "integer",
+            "nullable": true
+          },
+          "isVip": {
+            "type": "boolean",
+            "description": "Customer is flagged VIP — affects priority and routing.",
+            "default": false,
+            "nullable": true
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "aiPaused": {
+            "type": "boolean",
+            "description": "When true, AI auto-replies are suppressed for this ticket.",
+            "default": false,
+            "nullable": true
+          },
+          "extractedData": {
+            "description": "Structured fields extracted by AI (JSON object).",
+            "default": {},
+            "nullable": true
+          },
+          "formData": {
+            "description": "User-submitted form values (JSON object keyed by field id).",
+            "default": {},
+            "nullable": true
+          },
+          "transcriptUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "messagesPurgeAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "csatResponse": {
+            "$ref": "#/components/schemas/CSATResponse",
+            "nullable": true
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketActivity"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketMessage"
+            }
+          },
+          "transcript": {
+            "$ref": "#/components/schemas/Transcript",
+            "nullable": true
+          },
+          "scheduledResponses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledResponse"
+            }
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUp"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Transcript": {
+        "type": "object",
+        "description": "Concierge Transcript record.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Transcript UUID.",
+            "readOnly": true
+          },
+          "ticketId": {
+            "type": "string",
+            "description": "Source ticket UUID."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "content": {},
+          "messageCount": {
+            "type": "integer",
+            "description": "Total message count captured."
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Lifetime duration in seconds."
+          }
+        },
+        "required": [
+          "ticketId",
+          "content",
+          "messageCount",
+          "duration"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Forbidden",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many requests",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/ext/{guildId}/tickets": {
+      "get": {
+        "summary": "List tickets",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "IN_PROGRESS",
+                "SNOOZED",
+                "WAITING_ON_CUSTOMER",
+                "WAITING_ON_AGENT",
+                "ESCALATED",
+                "MERGED",
+                "CLOSED",
+                "COMPLETED"
+              ]
+            }
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Discord user ID of the customer."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticket"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/tickets/search": {
+      "get": {
+        "summary": "Full-text search tickets by subject, content, or user",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ticket"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/tickets/{ticketId}": {
+      "get": {
+        "summary": "Get a ticket",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ticket ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Update ticket fields (subject, tags, internal notes, etc.)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ticket ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/csat": {
+      "get": {
+        "summary": "CSAT summary stats (average rating, count, distribution)",
+        "tags": [
+          "csat"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "average": {
+                      "type": "number",
+                      "description": "Mean rating (1-5), one decimal."
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "distribution": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "description": "Rating → number of responses."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "CSAT summary."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/csat/responses": {
+      "get": {
+        "summary": "List individual CSAT responses",
+        "tags": [
+          "csat"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "minRating",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CSATResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/transcripts": {
+      "get": {
+        "summary": "List recent transcripts",
+        "tags": [
+          "transcripts"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Transcript"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/transcripts/{ticketId}": {
+      "get": {
+        "summary": "Get full transcript for a ticket",
+        "tags": [
+          "transcripts"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ticket ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/agents": {
+      "get": {
+        "summary": "List agents",
+        "tags": [
+          "agents"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Agent"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/agents/{agentId}": {
+      "get": {
+        "summary": "Get an agent",
+        "tags": [
+          "agents"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Agent ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/customers": {
+      "get": {
+        "summary": "List customers (paginated, searchable)",
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search by username/userId"
+          },
+          {
+            "name": "vip",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "customers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Customer"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "customers",
+                    "total"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/customers/{userId}": {
+      "get": {
+        "summary": "Get customer profile + ticket history",
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Discord user ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "customer": {
+                      "$ref": "#/components/schemas/Customer"
+                    },
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticket"
+                      }
+                    }
+                  },
+                  "required": [
+                    "customer",
+                    "tickets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/analytics": {
+      "get": {
+        "summary": "Comprehensive analytics for the guild",
+        "tags": [
+          "analytics"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 365
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "volumes": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "description": "Ticket counts by date bucket."
+                    },
+                    "responseTimes": {
+                      "type": "object",
+                      "description": "p50/p90/p99 response time stats.",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "agentLeaderboard": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "agentId": {
+                            "type": "string"
+                          },
+                          "resolved": {
+                            "type": "integer"
+                          },
+                          "avgResponseTime": {
+                            "type": "number"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "csat": {
+                      "type": "object",
+                      "properties": {
+                        "avg": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "integer"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Comprehensive guild analytics."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/analytics/peak-hours": {
+      "get": {
+        "summary": "Hour-of-day / day-of-week heatmap (PRO/ENTERPRISE)",
+        "tags": [
+          "analytics"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 365
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "dayOfWeek": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
+                      },
+                      "hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "dayOfWeek",
+                      "hour",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/analytics/export": {
+      "get": {
+        "summary": "Export analytics as CSV (PRO/ENTERPRISE)",
+        "tags": [
+          "analytics"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV or JSON export"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/kb": {
+      "get": {
+        "summary": "List KB articles",
+        "tags": [
+          "kb"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KBArticle"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a KB article",
+        "tags": [
+          "kb"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KBArticleCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KBArticle"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/kb/{id}": {
+      "patch": {
+        "summary": "Update a KB article",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Article ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KBArticleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KBArticle"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a KB article",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Article ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/tags": {
+      "get": {
+        "summary": "List ticket tags",
+        "tags": [
+          "tags"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketTag"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ]
+}

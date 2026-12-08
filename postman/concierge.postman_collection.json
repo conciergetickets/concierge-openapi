@@ -1,0 +1,708 @@
+{
+  "info": {
+    "name": "Concierge REST API",
+    "description": "Concierge — Discord-native customer support SaaS.\n\nTwo auth modes:\n- **Dashboard JWT**: Bearer token from `POST /api/v1/auth/callback`. Used by the dashboard.\n  Mounted at `/api/v1/guilds/{guildId}/...`\n- **API key**: Bearer `conc_...` token created via `POST /api/v1/guilds/{guildId}/apikeys`. Used by external integrations.\n  Mounted at `/api/v1/ext/{guildId}/...` (subset: tickets, agents, kb, transcripts, analytics, csat, customers, tags).\n\nFor configuration changes, prefer the dashboard JWT path (more endpoints exposed). The MCP transport at `/api/v1/guilds/{guildId}/mcp` is the easiest way for an AI agent to manage the server.\n\nSite admin endpoints (`/api/v1/admin/...`) require the `X-Admin-Secret` header.\n\n## Schema conventions\nEvery model has three associated component schemas:\n- `<Model>` — full canonical record (with read-only ids, timestamps, counters).\n- `<Model>Create` — payload for `POST` (read-only fields stripped).\n- `<Model>Update` — payload for `PATCH` (all fields optional).\n\nAll error responses follow the `Error` schema: `{ error: string, code?: string }`.\n\nSet the environment variables baseUrl, guildId and apiKey (Dashboard → Settings → API Keys).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "tickets",
+      "item": [
+        {
+          "name": "List tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "disabled": true
+                },
+                {
+                  "key": "agentId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "List tickets"
+          }
+        },
+        {
+          "name": "Full-text search tickets by subject, content, or user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "Full-text search tickets by subject, content, or user"
+          }
+        },
+        {
+          "name": "Get a ticket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets/:ticketId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets",
+                ":ticketId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "",
+                  "description": "Ticket ID"
+                }
+              ]
+            },
+            "description": "Get a ticket"
+          }
+        },
+        {
+          "name": "Update ticket fields (subject, tags, internal notes, etc.)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets/:ticketId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets",
+                ":ticketId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "",
+                  "description": "Ticket ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": 1024,\n  \"threadId\": \"\",\n  \"userChannelId\": \"\",\n  \"userId\": \"1109876543210987654\",\n  \"username\": \"jane.doe\",\n  \"userAvatar\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Update ticket fields (subject, tags, internal notes, etc.)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "csat",
+      "item": [
+        {
+          "name": "CSAT summary stats (average rating, count, distribution)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/csat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "csat"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "CSAT summary stats (average rating, count, distribution)"
+          }
+        },
+        {
+          "name": "List individual CSAT responses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/csat/responses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "csat",
+                "responses"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "disabled": true
+                },
+                {
+                  "key": "minRating",
+                  "value": "0",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "List individual CSAT responses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "transcripts",
+      "item": [
+        {
+          "name": "List recent transcripts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/transcripts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "transcripts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "List recent transcripts"
+          }
+        },
+        {
+          "name": "Get full transcript for a ticket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/transcripts/:ticketId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "transcripts",
+                ":ticketId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "",
+                  "description": "Ticket ID"
+                }
+              ]
+            },
+            "description": "Get full transcript for a ticket"
+          }
+        }
+      ]
+    },
+    {
+      "name": "agents",
+      "item": [
+        {
+          "name": "List agents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "agents"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "List agents"
+          }
+        },
+        {
+          "name": "Get an agent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/agents/:agentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "agents",
+                ":agentId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "agentId",
+                  "value": "",
+                  "description": "Agent ID"
+                }
+              ]
+            },
+            "description": "Get an agent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "item": [
+        {
+          "name": "List customers (paginated, searchable)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Search by username/userId",
+                  "disabled": true
+                },
+                {
+                  "key": "vip",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "List customers (paginated, searchable)"
+          }
+        },
+        {
+          "name": "Get customer profile + ticket history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/customers/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "customers",
+                ":userId"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Discord user ID"
+                }
+              ]
+            },
+            "description": "Get customer profile + ticket history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "analytics",
+      "item": [
+        {
+          "name": "Comprehensive analytics for the guild",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "Comprehensive analytics for the guild"
+          }
+        },
+        {
+          "name": "Hour-of-day / day-of-week heatmap (PRO/ENTERPRISE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/analytics/peak-hours",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "analytics",
+                "peak-hours"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "Hour-of-day / day-of-week heatmap (PRO/ENTERPRISE)"
+          }
+        },
+        {
+          "name": "Export analytics as CSV (PRO/ENTERPRISE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/analytics/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "analytics",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "csv",
+                  "disabled": true
+                }
+              ],
+              "variable": []
+            },
+            "description": "Export analytics as CSV (PRO/ENTERPRISE)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "kb",
+      "item": [
+        {
+          "name": "List KB articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/kb",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "kb"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "List KB articles"
+          }
+        },
+        {
+          "name": "Create a KB article",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/kb",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "kb"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"how-to-reset-password\",\n  \"title\": \"How to reset your password\",\n  \"content\": \"\",\n  \"tags\": [],\n  \"status\": \"published\",\n  \"sourceUrl\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Create a KB article"
+          }
+        },
+        {
+          "name": "Update a KB article",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/kb/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "kb",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Article ID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"how-to-reset-password\",\n  \"title\": \"How to reset your password\",\n  \"content\": \"\",\n  \"tags\": [],\n  \"status\": \"published\",\n  \"sourceUrl\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Update a KB article"
+          }
+        },
+        {
+          "name": "Delete a KB article",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/kb/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "kb",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Article ID"
+                }
+              ]
+            },
+            "description": "Delete a KB article"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "item": [
+        {
+          "name": "List ticket tags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tags"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "List ticket tags"
+          }
+        }
+      ]
+    }
+  ]
+}
