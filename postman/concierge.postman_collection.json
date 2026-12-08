@@ -703,6 +703,201 @@
           }
         }
       ]
+    },
+    {
+      "name": "sales",
+      "item": [
+        {
+          "name": "Start a sales chat from your app (webhook trigger)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/trigger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "trigger"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"\",\n  \"triggerId\": \"\",\n  \"offerId\": \"\",\n  \"context\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Start a sales chat from your app (webhook trigger)"
+          }
+        },
+        {
+          "name": "Report an activation event for a member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "events"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\",\n  \"event\": \"\",\n  \"data\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Report an activation event for a member"
+          }
+        },
+        {
+          "name": "Link a Discord member to your app user id (enrichment and events then match by externalId; linked members skip qualification)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "link"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discordUserId\": \"\",\n  \"externalId\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Link a Discord member to your app user id (enrichment and events then match by externalId; linked members skip qualification)"
+          }
+        },
+        {
+          "name": "Refetch a member's enrichment now (bypasses the TTL cache)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "refresh"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"\",\n  \"externalId\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Refetch a member's enrichment now (bypasses the TTL cache)"
+          }
+        },
+        {
+          "name": "Mark a lead as having booked a call",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/booked",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "booked"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leadId\": \"\",\n  \"userId\": \"\",\n  \"email\": \"\",\n  \"startsAt\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mark a lead as having booked a call"
+          }
+        }
+      ]
     }
   ]
 }

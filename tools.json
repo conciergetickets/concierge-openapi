@@ -1,9 +1,64 @@
 [
  {
+  "name": "add_ai_provider",
+  "description": "Connect an AI provider. kind = preset id or \"custom\" (OpenAI-compatible or Ollama server; needs a public baseUrl, local servers via Cloudflare Tunnel / ngrok / Tailscale Funnel). Azure needs apiKey + extra.endpoint + extra.deployment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "{ kind, name?, apiKey?, baseUrl?, apiFormat?: \"openai\"|\"ollama\"|\"anthropic\", headers?, defaultModel?, models?, extra?: {endpoint, deployment, apiVersion, vision}, enabled? }"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "add_sales_note",
+  "description": "Add an internal staff note to a sales chat.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    },
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the staff member acting"
+    }
+   },
+   "required": [
+    "id",
+    "content"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
   "name": "add_tag",
   "description": "Add a tag to a ticket.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -23,14 +78,16 @@
     "ticketId",
     "tag"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "add_to_blacklist",
   "description": "Add a user to the ticket blacklist. Idempotent — returns existing entry if already blacklisted.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -50,14 +107,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "add_user_to_ticket",
   "description": "Add a Discord user to a ticket channel/thread (grants view+send perms or thread membership).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -73,14 +132,16 @@
     "ticketId",
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "analyze_ticket_sentiment",
   "description": "Analyze the sentiment of a ticket's most recent customer messages. Persists result to ticket.aiSentiment.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -93,14 +154,43 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "assign_sales_conversation",
+  "description": "Assign a sales chat to a staff member (adds them to the room).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id to assign"
+    }
+   },
+   "required": [
+    "id",
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "assign_ticket",
   "description": "Assign a ticket to a human agent.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -118,14 +208,16 @@
     "ticketId",
     "agentUserId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "bootstrap_server",
   "description": "Set up a basic Concierge configuration in one call. Creates a panel, default categories, and (optionally) deploys it. Idempotent — won't overwrite existing panels/categories with the same name. Use this for \"make me a basic support setup\" prompts. After running, fine-tune with update_panel_config.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "preset": {
@@ -154,14 +246,16 @@
      "type": "boolean"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "bulk_assign_tickets",
   "description": "Reassign multiple tickets to a single agent at once.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketIds": {
@@ -184,14 +278,16 @@
     "ticketIds",
     "agentUserId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "bulk_close_tickets",
   "description": "Close multiple tickets at once. Returns a summary of how many were closed and which failed.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketIds": {
@@ -214,14 +310,16 @@
    "required": [
     "ticketIds"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "bulk_tag_tickets",
   "description": "Add, remove, or replace tags on multiple tickets at once.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketIds": {
@@ -259,14 +357,16 @@
     "tags",
     "operation"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "cancel_follow_up",
   "description": "Cancel (delete) a pending follow-up.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -279,14 +379,37 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "cancel_sales_rule_job",
+  "description": "Cancel a pending rule timer or wait.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "cancel_scheduled_response",
   "description": "Cancel (delete) a pending scheduled response.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -299,14 +422,43 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "claim_sales_conversation",
+  "description": "Claim a sales chat for a staff member (AI pauses).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the staff member acting"
+    }
+   },
+   "required": [
+    "id",
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "claim_ticket",
   "description": "Claim a ticket for a specific agent (assigns the agent and sets the ticket to IN_PROGRESS).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -324,14 +476,16 @@
     "ticketId",
     "agentUserId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "close_ticket",
   "description": "Close a ticket with an optional reason.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -349,14 +503,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "complete_ticket",
   "description": "Mark a ticket as COMPLETED with closedAt set to now. Use when the issue is fully resolved.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -374,14 +530,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_api_key",
   "description": "Create a new API key for this guild. The full key value is returned once and cannot be retrieved again — store it securely.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -401,14 +559,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_automation",
   "description": "Create a new automation rule.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -446,14 +606,16 @@
     "conditions",
     "actions"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_button",
   "description": "Create a new button config.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "action": {
@@ -496,14 +658,16 @@
     "action",
     "label"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_category",
   "description": "Create a new ticket category.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -530,14 +694,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_customer_note",
   "description": "Create a note attached to a customer (Discord user).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -559,14 +725,16 @@
     "userId",
     "content"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_follow_up",
   "description": "Schedule a follow-up message to a ticket creator at a future time.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -590,14 +758,16 @@
     "scheduledFor",
     "message"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_github_issue_from_ticket",
   "description": "Create a NEW GitHub issue from a ticket. If title/body are omitted they are derived from the first message + full message log. Different from link_github_issue (which takes owner/name separately and always derives title).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -627,14 +797,16 @@
     "ticketId",
     "repo"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_kb_article",
   "description": "Create a new knowledge base article.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "title": {
@@ -672,14 +844,16 @@
     "title",
     "content"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_message_template",
   "description": "Create a new message template (e.g., welcome, close, escalate embed).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "type": {
@@ -710,14 +884,16 @@
    "required": [
     "type"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_panel",
   "description": "Create a new ticket panel. Returns the new panel object including its ID. After creating, use update_panel_config to set channelId, embedTitle, etc., then deploy_panel to post it to Discord.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -752,14 +928,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_role_mapping",
   "description": "Create a Discord role -> agent role mapping.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "discordRoleId": {
@@ -784,14 +962,157 @@
    "required": [
     "discordRoleId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_campaign",
+  "description": "Create an invite campaign.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Campaign fields (name, inviteCode, ...) — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_experiment",
+  "description": "Create a sales A/B experiment.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Experiment fields (name, variants[{name,weight,overrides}], holdoutPercent, autoPromote, minSample, confidence) — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_media",
+  "description": "Add a sales media item.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Media fields — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_offer",
+  "description": "Create a sales offer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Offer fields (name, description, checkoutUrl, ...) — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_referral_invite",
+  "description": "Get or create a member's personal referral invite (joins through it credit that member).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the referring member"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "create_sales_trigger",
+  "description": "Create a sales trigger.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Trigger fields (type, name, config, priority, ...) — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_scheduled_response",
   "description": "Schedule a reply to a ticket to be sent at a future time.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -819,14 +1140,16 @@
     "scheduledFor",
     "content"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_skill",
   "description": "Create a new agent skill (used for skill-based routing).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -849,14 +1172,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_tag",
   "description": "Create a new ticket tag.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -879,14 +1204,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_team_invite",
   "description": "Create an agent-role team invite for this guild. Returns the invite code that can be shared via /team/invite/<code> claim flow. MCP can ONLY create agent-role invites — manager/viewer invites must be created from the dashboard.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "role": {
@@ -914,14 +1241,16 @@
    "required": [
     "expiresIn"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_template",
   "description": "Create a new response template (canned reply).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -948,14 +1277,16 @@
     "name",
     "content"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_ticket_template",
   "description": "Create a new ticket template (form fields bundle).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "name": {
@@ -982,14 +1313,16 @@
    "required": [
     "name"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "create_webhook",
   "description": "Create a new outbound webhook.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "url": {
@@ -1016,14 +1349,16 @@
     "url",
     "events"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "deescalate_ticket",
   "description": "De-escalate an ESCALATED ticket back to OPEN with MEDIUM priority. Posts a system message and fires audit log.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1036,14 +1371,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_all_tickets",
   "description": "DESTRUCTIVE: Wipe ALL tickets, messages, activities, CSAT responses, and transcripts for this guild. Requires confirm=true to proceed.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "confirm": {
@@ -1054,14 +1391,16 @@
    "required": [
     "confirm"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_automation",
   "description": "Delete an automation.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1074,14 +1413,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_button",
   "description": "Delete a button config.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "action": {
@@ -1093,14 +1434,16 @@
    "required": [
     "action"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_category",
   "description": "Delete a ticket category.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1113,14 +1456,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_command_config",
   "description": "Remove a per-command override (reverts to defaults).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "command": {
@@ -1132,14 +1477,16 @@
    "required": [
     "command"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_customer_note",
   "description": "Delete a customer note.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1152,14 +1499,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_kb_article",
   "description": "Delete a knowledge base article.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1172,14 +1521,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_message",
   "description": "Delete a message in a guild channel. Intended for cleaning up bot-sent messages; will fail with a permissions error if the bot can't delete the target.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "channelId": {
@@ -1195,14 +1546,16 @@
     "channelId",
     "messageId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_message_template",
   "description": "Delete a message template.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1215,14 +1568,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_panel",
   "description": "Delete a ticket panel and any of its mini-panels. Destructive — confirm with the user before calling.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -1235,14 +1590,16 @@
    "required": [
     "panelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_role_mapping",
   "description": "Delete a role mapping.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1255,14 +1612,173 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_booking_webhook",
+  "description": "Remove the booking webhook URL and secret.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_campaign",
+  "description": "Delete an invite campaign.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_media",
+  "description": "Delete a sales media item.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_member_data",
+  "description": "Delete everything sales stored about a member (chats, messages, notes, joins) and opt them out permanently.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the member"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_note",
+  "description": "Delete an internal staff note.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "noteId": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "noteId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_offer",
+  "description": "Delete a sales offer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_trigger",
+  "description": "Delete a sales trigger.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "delete_sales_win",
+  "description": "Delete a mined win (and its testimonial).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_skill",
   "description": "Delete a skill.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1275,14 +1791,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_tag",
   "description": "Delete a ticket tag.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1295,14 +1813,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_template",
   "description": "Delete a response template.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1315,14 +1835,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_ticket",
   "description": "DESTRUCTIVE: hard-delete a ticket and all its messages, activities, CSAT, and transcript. Also archives/deletes the Discord channel. Confirm with the user before calling.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1341,14 +1863,16 @@
     "ticketId",
     "confirm"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_ticket_template",
   "description": "Delete a ticket template.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1361,14 +1885,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "delete_webhook",
   "description": "Delete a webhook.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1381,14 +1907,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "deploy_panel",
   "description": "Post (or re-post) a ticket panel to its configured Discord channel. The panel must have channelId set. Use this after creating/configuring a panel, or whenever embed/button settings change. Re-deploying replaces the previous panel message.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -1401,14 +1929,37 @@
    "required": [
     "panelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "deploy_sales_trigger",
+  "description": "Post/refresh a BUTTON trigger's message in its Discord channel.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "detect_ticket_intent",
   "description": "Classify a ticket's intent (billing, technical, account, feedback, bug_report, feature_request, general) based on the first customer message. Persists result to ticket.aiIntent.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1421,14 +1972,28 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "discard_sales_draft",
+  "description": "Discard the draft sales config.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "disconnect_github_oauth",
   "description": "Clear a dashboard user's GitHub OAuth tokens and connected profile fields. The target user must be the calling guild's owner, a TeamMember of the guild, or have an Agent record in the guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -1439,14 +2004,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "disconnect_google_oauth",
   "description": "Clear a dashboard user's Google OAuth tokens and connection flag. The target user must be the calling guild's owner, a TeamMember of the guild, or have an Agent record in the guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -1457,14 +2024,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "disconnect_salesforce_oauth",
   "description": "Disconnect Salesforce on a CRM integration record (clears apiKey/refreshToken/instanceUrl/tokenExpiresAt and disables the integration). DIVERGENCE: spec said userId but Salesforce tokens live on CRMIntegration, not DashboardUser, so this takes integrationId scoped to the current guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "integrationId": {
@@ -1477,14 +2046,16 @@
    "required": [
     "integrationId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "dm_transcript_to_customer",
   "description": "DM the saved transcript link + embed to the ticket's customer.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1497,14 +2068,48 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "end_sales_experiment",
+  "description": "End an experiment, optionally promoting a winning variant.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "variantId": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 10
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "escalate_ticket",
   "description": "Escalate a ticket to senior/admin agents.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1517,24 +2122,28 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "export_tickets_csv",
   "description": "Export all tickets for the guild as CSV (up to 10,000 rows). Output is large — use sparingly. Pro/Enterprise only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "fire_webhook_event",
   "description": "Manually emit a webhook event for debugging or replay. Will deliver to every enabled webhook subscribed to this event.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "event": {
@@ -1546,7 +2155,23 @@
       "ticket_escalated",
       "ticket_message",
       "csat_received",
-      "agent_status_changed"
+      "agent_status_changed",
+      "sales.lead.created",
+      "sales.lead.slot_captured",
+      "sales.lead.hot",
+      "sales.lead.handoff",
+      "sales.lead.link_clicked",
+      "sales.lead.converted",
+      "sales.lead.lost",
+      "sales.lead.opted_out",
+      "sales.lead.discount_issued",
+      "sales.lead.trial_extended",
+      "sales.lead.call_booked",
+      "sales.lead.enriched",
+      "sales.lead.activation",
+      "sales.lead.payment_failed",
+      "sales.rule.fired",
+      "sales.rule.action"
      ],
      "description": "Webhook event name"
     },
@@ -1563,14 +2188,16 @@
     "event",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "forward_ticket",
   "description": "Forward (move) a ticket to a different panel within the same guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1586,14 +2213,16 @@
     "ticketId",
     "targetPanelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "generate_ticket_transcript",
   "description": "Force-generate (and optionally post to the configured transcript channel) a transcript for a ticket. Returns a temp viewer link.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1610,14 +2239,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_agent_leaderboard",
   "description": "Top agents in this guild ranked by tickets resolved + average CSAT in a recent time window.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "days": {
@@ -1633,14 +2264,16 @@
      "maximum": 100
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_analytics_overview",
   "description": "Full analytics overview for the guild — totals, by-day trends, first response time percentiles, SLA compliance, AI metrics, CSAT, repeat customer rate, age distribution, and more. Mirrors the dashboard /analytics endpoint.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "days": {
@@ -1650,14 +2283,16 @@
      "maximum": 365
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_api_key_activity",
   "description": "Get recent API requests made with this key (endpoint, method, status, latency).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "keyId": {
@@ -1676,14 +2311,16 @@
    "required": [
     "keyId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_automation",
   "description": "Get an automation by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1696,24 +2333,28 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_billing_info",
   "description": "Get billing/plan info for this guild — current plan tier, owner subscription state, renewal date, and live Stripe subscription status (active/past_due/canceled, current period end, cancel-at-period-end). Subscriptions are tied to the guild owner.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_blacklist_entry",
   "description": "Get a single blacklist entry by Discord user ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -1725,14 +2366,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_button",
   "description": "Get a button config by action.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "action": {
@@ -1744,14 +2387,16 @@
    "required": [
     "action"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_category",
   "description": "Get a ticket category by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1764,14 +2409,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_command_config",
   "description": "Fetch the configuration for a specific slash command in this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "command": {
@@ -1783,14 +2430,16 @@
    "required": [
     "command"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_csat_response",
   "description": "Get the CSAT response for a ticket by ticketId.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -1801,24 +2450,28 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_csat_summary",
   "description": "Average CSAT rating, total responses, and 1-5 star distribution for the guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_customer",
   "description": "Fetch a customer profile by Discord user ID, including aggregate stats (ticket count, CSAT avg, notes count, VIP status, blacklist status).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -1830,14 +2483,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_follow_up",
   "description": "Fetch a single follow-up by id.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1850,44 +2505,52 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_github_integration",
   "description": "Get the GitHub integration status for this guild — panels with GitHub Issues enabled, target repos, and whether the guild owner has a connected GitHub account that can authenticate issue creation. Includes a `ready` flag indicating if the integration is fully wired (panel configured + owner connected).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_guild_branding",
   "description": "Fetch this guild’s branding (embed colors, logo, bot display name, footer, banner). Returns defaults when no row exists.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_guild_config",
   "description": "Get guild configuration and settings.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_kb_article",
   "description": "Get the full content of a knowledge base article.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "articleId": {
@@ -1900,14 +2563,16 @@
    "required": [
     "articleId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_message_template",
   "description": "Get a message template by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1920,14 +2585,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_panel_config",
   "description": "Get the full configuration for a ticket panel — every field including embed, routing, claim, AI, threads, SLA, CSAT, etc. Call list_panels first to find the panelId.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -1940,24 +2607,333 @@
    "required": [
     "panelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_peak_hours",
   "description": "Get the peak-hours heatmap (7×24 grid of ticket creation counts by day-of-week × hour). Pro/Enterprise only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_ai_spend",
+  "description": "This month's estimated sales AI spend vs the cap.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_analytics",
+  "description": "Sales analytics v2: funnel, objections, breakdowns by trigger/campaign/offer/persona.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_board",
+  "description": "Live board: open sales chats sorted by handoffs waiting longest.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_booking_webhook",
+  "description": "Get the booking webhook URL (null = not set up) and whether a signing secret is set.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_capacity",
+  "description": "Sales channel capacity: categories (used/free incl. overflow), server channels used of 500, queue size and oldest wait, full state.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_cohorts",
+  "description": "Sales retention cohorts by signup week or campaign.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "by": {
+     "type": "string",
+     "enum": [
+      "week",
+      "campaign"
+     ]
+    },
+    "days": {
+     "description": "Look-back window in days",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_config",
+  "description": "Get the live sales onboarding config (secrets are write-only and shown as has* flags).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_conversation",
+  "description": "Get a sales conversation with its full message history.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_draft",
+  "description": "Get the unpublished draft sales config (null if none).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_dropoff",
+  "description": "Chats that went silent after our message, grouped by similar last bot message.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_funnel",
+  "description": "Full sales funnel joined → opened → first reply → verified → qualified → link clicked → signed up → activated → paid → referred, with conversion and median minutes between steps. Optional breakdown.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    },
+    "by": {
+     "description": "Breakdown: trigger, campaign, opener, offer, variant, volume, weekday, hour, rule, or slot:<key>",
+     "type": "string"
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_member_activity",
+  "description": "A member's server activity (messages, reactions, voice minutes) and its 0-1 activity score.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_needs_you",
+  "description": "Leads waiting on staff now: unanswered handoffs, hot leads who replied last, stalled activations.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_office_hours",
+  "description": "Whether staff office hours are open now and when they next open.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_queue",
+  "description": "Queued members in the order they will open (trigger priority, then FIFO) with positions and wait times.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_revenue_attribution",
+  "description": "Net revenue, leads and conversions per trigger, campaign and opener.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_rule_stats",
+  "description": "Per-rule stats: fires, members, messages, conversions after a fire.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_rule_templates",
+  "description": "Rule templates: built-in verify gate rules and payment_failed / plan_canceled win-back.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "get_sales_staff_metrics",
+  "description": "Per staff member: handoffs, median response minutes, SLA misses, conversions after handoff.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "description": "Look-back window in days (default 30)",
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 730
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_scheduled_response",
   "description": "Fetch a single scheduled response by id.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -1970,14 +2946,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_schema",
   "description": "Get the database schema (models, fields, types, defaults, enums). Call with no args to list all models, or pass model=\"TicketPanel\" to get full field info for a specific model. Use this to discover what fields are configurable before calling update_panel_config or update_guild_config.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "model": {
@@ -1985,14 +2963,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_skill",
   "description": "Get a skill by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -2005,14 +2985,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_stats",
   "description": "Basic ticket counts: total / open / closed / by-status / by-category. Optional date range.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "from": {
@@ -2028,14 +3010,16 @@
      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_tag",
   "description": "Get a ticket tag by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -2048,14 +3032,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_template",
   "description": "Get a response template by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -2068,14 +3054,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_ticket",
   "description": "Get full ticket details including message history.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2088,14 +3076,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_ticket_message",
   "description": "Fetch a single ticket message by id. Verifies the parent ticket belongs to this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "messageId": {
@@ -2106,14 +3096,16 @@
    "required": [
     "messageId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_ticket_template",
   "description": "Get a ticket template by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -2126,24 +3118,28 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_training_stats",
   "description": "Get training-data statistics for the guild: total conversations, avg messages per ticket, % with CSAT, % AI-handled, total messages, and date range. Mirrors the /api/training/stats endpoint.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_transcript",
   "description": "Fetch the stored transcript for a ticket (messages, message count, duration). If none stored yet, generates and saves one.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2154,14 +3150,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_webhook",
   "description": "Get a webhook by ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -2174,14 +3172,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "get_webhook_stats",
   "description": "Get aggregate delivery stats for a webhook: total, success rate, last24h, last delivery timestamp.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "webhookId": {
@@ -2194,14 +3194,16 @@
    "required": [
     "webhookId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "import_kb_from_gitbook",
   "description": "Crawl a GitBook URL (sitemap.xml or HTML link discovery) and bulk-import every page as a KB article. Caps at 100 pages. Skips duplicates by title.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "gitbookUrl": {
@@ -2217,24 +3219,28 @@
    "required": [
     "gitbookUrl"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "is_ai_enabled",
   "description": "Check whether AI features are available for this guild (requires PRO/ENTERPRISE plan and at least one provider API key configured).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "link_github_issue",
   "description": "Create a GitHub issue from a ticket and link the issue URL back to the ticket. Requires the panel to have GitHub Issues enabled and a GitHub-connected dashboard user with access to the repo.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2259,34 +3265,99 @@
     "repoOwner",
     "repoName"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "link_sales_identity",
+  "description": "Link a Discord member to their user id in your app (externalId). Ext events and enrichment then match by externalId; linked members skip qualification.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "discordUserId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$"
+    },
+    "externalId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    }
+   },
+   "required": [
+    "discordUserId",
+    "externalId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_agents",
   "description": "List all agents in this guild and their current status.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_ai_models",
+  "description": "List models a provider offers (live from its API when possible, else the preset's suggestions).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Configured provider row id (from list_ai_providers), or legacy:openai|legacy:claude|legacy:gemini for test/models"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_ai_providers",
+  "description": "List AI provider presets (OpenAI, Claude, Gemini, Grok, Mistral, DeepSeek, Groq, OpenRouter, Together, Perplexity, Fireworks, Cohere, Azure), the providers this server connected (keys never shown) and which legacy keys are set. Use `value` as the aiProvider in panel / channel AI / sales configs.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_api_keys",
   "description": "List API keys for this guild. Key values are masked — only prefix + last 4 chars shown.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_automations",
   "description": "List all automations for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "enabled": {
@@ -2294,14 +3365,16 @@
      "type": "boolean"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_blacklist",
   "description": "List blacklisted users in the guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "reason": {
@@ -2313,44 +3386,52 @@
      "type": "boolean"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_buttons",
   "description": "List button configs (per-action button customization) for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_categories",
   "description": "List all ticket categories for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_command_configs",
   "description": "List per-command configuration overrides for this guild (enabled flag, role allow/deny, channel allow/deny, staffOnly).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_crm_sync_logs",
   "description": "List recent CRM sync events (status: success/partial/failed) for this guild. Optionally filter by integrationId.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "integrationId": {
@@ -2366,14 +3447,16 @@
      "maximum": 200
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_csat_responses",
   "description": "List CSAT response rows for the guild with cursor pagination. Includes basic ticket info.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "take": {
@@ -2387,14 +3470,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_customer_notes",
   "description": "List customer notes, optionally filtered by user.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -2408,17 +3493,16 @@
      "maximum": 100
     }
    },
-   "required": [
-    "limit"
-   ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_discord_channels",
   "description": "List all channels in the Discord server. Returns id, name, type, and parentId (category) for each. Use this to find channel IDs before configuring panels, log channels, transcript channels, etc.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "type": {
@@ -2435,14 +3519,16 @@
      ]
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_discord_members",
   "description": "Search Discord server members by username. Returns up to 50 matching members with id, username, displayName, and role IDs. Use this to find user IDs for role mappings or notes.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "query": {
@@ -2459,24 +3545,28 @@
    "required": [
     "query"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_discord_roles",
   "description": "List all roles in the Discord server. Returns id, name, color (hex), position, mentionable, and member count. Use this to find role IDs before setting supportRoleIds, escalationMentionRoleId, role mappings, etc.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_follow_ups",
   "description": "List ticket follow-ups for this guild. Optionally filter by ticketId.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2486,14 +3576,16 @@
      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_kb_articles",
   "description": "List knowledge base articles (paginated).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "status": {
@@ -2514,28 +3606,28 @@
      "minimum": 0
     }
    },
-   "required": [
-    "limit",
-    "offset"
-   ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_message_templates",
   "description": "List message templates (system embed messages) for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_panels",
   "description": "List all ticket panels in this guild. Returns id, name, type (TICKET/MINI), parentId, enabled, and channelId for each.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "type": {
@@ -2548,24 +3640,119 @@
      ]
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_role_mappings",
   "description": "List Discord role -> agent role mappings for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_campaigns",
+  "description": "List invite campaigns with join counts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_config_versions",
+  "description": "List published sales config versions.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_conversations",
+  "description": "List sales conversations (50 per page) with filters.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "QUEUED",
+      "ACTIVE",
+      "FOLLOW_UP",
+      "HANDOFF",
+      "CONVERTED",
+      "LOST"
+     ]
+    },
+    "q": {
+     "description": "Search username, email or user id",
+     "type": "string",
+     "maxLength": 100
+    },
+    "offerId": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_experiments",
+  "description": "List sales A/B experiments with results.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_identities",
+  "description": "Members linked to an external app user id (50 per page).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "page": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_sales_leads",
   "description": "List sales onboarding conversations (leads) with status, category/offer, lead score, email, follow-up date and AI summary. Filter by status.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "status": {
@@ -2587,14 +3774,185 @@
      "maximum": 100
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_media",
+  "description": "List sales media (images/videos/lead magnets the AI can send).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_notes",
+  "description": "List internal staff notes on a sales chat.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_offers",
+  "description": "List sales offers (products/plans the AI sells).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_referral_invites",
+  "description": "List members' personal referral invite links.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_reviews",
+  "description": "List sales quality-review items.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "open",
+      "resolved",
+      "all"
+     ]
+    },
+    "flagged": {
+     "description": "\"1\" = flagged only",
+     "type": "string",
+     "enum": [
+      "1"
+     ]
+    },
+    "page": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_rule_fires",
+  "description": "Rule fire timeline (filter by conversationId, userId or ruleId).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "conversationId": {
+     "type": "string"
+    },
+    "userId": {
+     "type": "string"
+    },
+    "ruleId": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_rule_jobs",
+  "description": "Pending rule timers and waits (optionally for one member).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string"
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_rules",
+  "description": "List the sales automation rules (when → if → then): stored, active built-in gate rules, and the effective set.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_triggers",
+  "description": "List sales triggers (role/button/keyword/reaction/webhook starts) with conversation counts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_sales_wins",
+  "description": "Posts from wins channels and whether the author allowed sharing them as social proof.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_scheduled_responses",
   "description": "List scheduled responses (queued ticket replies). Optionally filter by ticketId.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2604,54 +3962,64 @@
      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_skills",
   "description": "List agent skills configured for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_tags",
   "description": "List ticket tags configured for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_team_invites",
   "description": "List all team invites for this guild (used + pending).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_team_members",
   "description": "List dashboard team members for this guild (users with non-Discord-OAuth dashboard access via team invite).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_templates",
   "description": "List response templates (canned replies) for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "category": {
@@ -2659,14 +4027,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_ticket_activities",
   "description": "List the activity timeline for a ticket (created, claimed, escalated, status_changed, etc.). Paginated by createdAt cursor.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2691,14 +4061,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_ticket_messages",
   "description": "List messages for a ticket. Cursor-paginated. Optional filters by role and internal flag.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2733,14 +4105,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_ticket_templates",
   "description": "List ticket templates (form-field bundles) for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -2750,14 +4124,16 @@
      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_tickets",
   "description": "List tickets for this guild. Filter by status and limit results.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "status": {
@@ -2782,17 +4158,16 @@
      "maximum": 100
     }
    },
-   "required": [
-    "limit"
-   ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_transcripts",
   "description": "List tickets that have a stored transcript. Returns id, ticket number/username, message count, duration, createdAt.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "limit": {
@@ -2802,14 +4177,16 @@
      "maximum": 200
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_webhook_deliveries",
   "description": "List recent delivery attempts for a webhook (status code, latency, success, error).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "webhookId": {
@@ -2828,24 +4205,28 @@
    "required": [
     "webhookId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "list_webhooks",
   "description": "List webhooks configured for this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "lock_ticket",
   "description": "Lock a ticket — prevents further customer replies. Sets locked=true.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -2856,14 +4237,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "merge_tickets",
   "description": "Merge a source ticket into a target ticket. The source is marked MERGED and its messages are linked to the target.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "sourceTicketId": {
@@ -2879,14 +4262,37 @@
     "sourceTicketId",
     "targetTicketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "opt_out_sales_member",
+  "description": "Never start a sales chat with this member again; closes any open one as LOST (the member is not messaged).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the member"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "post_announcement",
   "description": "Post the same message (text and/or embed) to multiple channels in this guild. Useful for cross-channel announcements, status updates, or mass DM-by-channel. Returns { sent, failed: [{ channelId, error }] }. Capped at 25 channels and 1900 characters per call.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "channelIds": {
@@ -2913,17 +4319,119 @@
     }
    },
    "required": [
-    "channelIds",
-    "mentionEveryone"
+    "channelIds"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "post_sales_checklist",
+  "description": "Post (or re-post) the pinned activation checklist in a lead's chat.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "preview_sales_turn",
+  "description": "Dry-run one persona turn without posting: returns message parts, exact Discord components/embeds JSON, slots captured (free text + AI), stage change, score delta, rules fired, handoff flag. turn \"open\" returns the configured opener.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "messages": {
+     "maxItems": 40,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "role": {
+        "type": "string",
+        "enum": [
+         "member",
+         "bot"
+        ]
+       },
+       "content": {
+        "type": "string",
+        "maxLength": 2000
+       }
+      },
+      "required": [
+       "role",
+       "content"
+      ]
+     },
+     "description": "Chat so far"
+    },
+    "turn": {
+     "type": "string",
+     "enum": [
+      "open",
+      "reply",
+      "nudge",
+      "followup",
+      "abandoned"
+     ]
+    },
+    "useDraft": {
+     "description": "Use the unpublished draft config",
+     "type": "boolean"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Other preview options (source, username, offerId, stage, score, openerIndex, config overrides) — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "messages"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "publish_sales_draft",
+  "description": "Publish the draft sales config live (records a version).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "note": {
+     "description": "Version note",
+     "type": "string",
+     "maxLength": 200
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "pull_crm_data",
   "description": "Pull contacts/records from the CRM into Concierge (inbound sync). Returns counts of records pulled.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "integrationId": {
@@ -2936,14 +4444,16 @@
    "required": [
     "integrationId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "query_audit_log",
   "description": "Query the dashboard audit log. Filter by action substring, actor user ID, and/or time range.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "action": {
@@ -2973,14 +4483,16 @@
      "maximum": 500
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "react_to_message",
   "description": "Add a reaction emoji to an existing message in a guild channel. Emoji can be a unicode emoji (e.g., \"✅\") or a custom emoji in \"name:id\" format.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "channelId": {
@@ -3001,14 +4513,16 @@
     "messageId",
     "emoji"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "redeliver_webhook",
   "description": "Re-fire a previously-recorded webhook delivery using its original event + payload. Useful for retrying failed deliveries.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "deliveryId": {
@@ -3021,14 +4535,38 @@
    "required": [
     "deliveryId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "refresh_sales_enrichment",
+  "description": "Refetch a member's enrichment from the enrichment webhook now (skips the cache). Pass userId or externalId.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$"
+    },
+    "externalId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "regenerate_ai_response",
   "description": "Re-run the AI auto-reply pipeline against a ticket. Uses the provided lastUserMessage if given, otherwise the most recent customer message in the ticket. Returns the AI result (whether replied, confidence, escalation, intent, actions taken).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3046,14 +4584,37 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "remove_ai_provider",
+  "description": "Remove a connected AI provider.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Configured provider row id (from list_ai_providers), or legacy:openai|legacy:claude|legacy:gemini for test/models"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "remove_from_blacklist",
   "description": "Remove a user from the ticket blacklist by Discord user ID.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -3065,14 +4626,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "remove_team_member",
   "description": "Remove a team member from this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "memberId": {
@@ -3085,14 +4648,16 @@
    "required": [
     "memberId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "remove_user_from_ticket",
   "description": "Remove a Discord user from a ticket channel/thread.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3108,14 +4673,16 @@
     "ticketId",
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "reopen_ticket",
   "description": "Reopen a CLOSED or COMPLETED ticket. Sets status to OPEN and clears closedAt.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3128,14 +4695,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "reply_to_ticket",
   "description": "Send a message in a ticket thread. Can be a public reply or an internal note.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3158,17 +4727,116 @@
    },
    "required": [
     "ticketId",
-    "message",
-    "internal"
+    "message"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "resolve_sales_review",
+  "description": "Resolve a review; an optional correction is added to every later chat's prompt.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "correction": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "resume_sales_conversation",
+  "description": "Hand a sales chat back to the AI; it answers the last message.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "retarget_sales",
+  "description": "Queue existing members (optionally with a role) for a sales chat, spread over time.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "roleId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
+    "spreadMinutes": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10080
+    }
+   },
+   "required": [
+    "limit",
+    "spreadMinutes"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "revert_sales_experiment",
+  "description": "Restore what a promoted experiment replaced.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "revoke_api_key",
   "description": "Permanently delete an API key. The key will immediately stop working.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "keyId": {
@@ -3181,14 +4849,16 @@
    "required": [
     "keyId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "revoke_team_invite",
   "description": "Revoke (delete) an unused team invite by id.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "inviteId": {
@@ -3199,84 +4869,157 @@
    "required": [
     "inviteId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "rollback_sales_config",
+  "description": "Roll the live sales config back to a version.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "rotate_sales_booking_webhook",
+  "description": "Create or replace the booking webhook URL (the old URL stops working).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_age_warning_now",
   "description": "Trigger a one-shot run of the age-warning job (warns on tickets older than the configured threshold). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_auto_close_now",
   "description": "Trigger one-shot runs of BOTH the auto-close job (closes inactive tickets) and the auto-close-warning job (warns before closing). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_csat_reminder_now",
   "description": "Trigger a one-shot run of the CSAT reminder job (re-DMs unanswered CSAT surveys). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_escalation_check_now",
   "description": "Trigger a one-shot run of the escalation checker (auto-escalates tickets that breach configured response/resolution rules). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_inactivity_nudge_now",
   "description": "Trigger a one-shot run of the inactivity nudge job (DMs customers on stalled tickets). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_sla_scan_now",
   "description": "Trigger a one-shot run of the SLA breach checker (normally runs every 5 min). Scans this guild only and flags breached tickets.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "run_stale_ticket_close_now",
   "description": "Trigger a one-shot run of the stale-ticket-closer job (closes tickets that have been idle past their configured threshold). Scoped to this guild only.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "save_sales_draft",
+  "description": "Save a draft sales config (partial fields, no secrets). Publish it with publish_sales_draft.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Draft config fields — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "save_transcript",
   "description": "Force-save a transcript snapshot of the ticket's messages to the Transcript table (subject to plan storage quota).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3289,14 +5032,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "search_kb",
   "description": "Search the knowledge base for articles matching a query.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "query": {
@@ -3309,14 +5054,16 @@
    "required": [
     "query"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "search_tickets",
   "description": "Advanced ticket search across content, username, AI summary, and tags. Combinable with status, priority, agent, user, tag, and date range filters.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "query": {
@@ -3382,14 +5129,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "send_channel_message",
   "description": "Send a message to a Discord channel in this guild. Supports plain content, an embed (title/description/color/image/thumbnail/footer), and optional component arrays. Returns { messageId, channelId }.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "channelId": {
@@ -3432,8 +5181,7 @@
       "footer": {
        "type": "string"
       }
-     },
-     "additionalProperties": false
+     }
     },
     "components": {
      "description": "Pre-built component rows (action rows). Optional.",
@@ -3444,14 +5192,16 @@
    "required": [
     "channelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "send_csat_survey",
   "description": "Manually trigger a CSAT survey DM to the ticket's customer. Falls back to posting in the ticket channel if DMs are disabled.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3464,14 +5214,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "send_dm",
   "description": "DM a Discord user. The user must share this guild with the bot and have DMs from server members enabled. Returns { messageId, userId }, or a clear error if DMs are disabled.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -3490,14 +5242,67 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "send_sales_digest",
+  "description": "Post the daily sales digest to the digest channel now.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "send_sales_message",
+  "description": "Send a staff message into the sales chat as the persona (AI stays paused).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1900
+    }
+   },
+   "required": [
+    "id",
+    "content"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "send_sales_needs_you",
+  "description": "Post the \"needs you\" list to its channel now.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_agent_schedule",
   "description": "Set the working hours schedule for an agent. Pass an object keyed by day-of-week with [startHour, endHour] tuples, e.g. { mon: [9, 17], tue: [9, 17], wed: [9, 17] }. Used by scheduling features to avoid routing during off-hours.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "agentId": {
@@ -3519,14 +5324,16 @@
     "agentId",
     "schedule"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_agent_skills",
   "description": "Replace an agent's skill tags. Used by SKILL_BASED routing to match tickets against agent expertise. Pass the full list — this is a replace, not an append.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "agentId": {
@@ -3547,14 +5354,16 @@
     "agentId",
     "skills"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_agent_status",
   "description": "Set an agent's availability status. ONLINE/BUSY/AWAY/OFFLINE control whether the routing engine considers the agent for new ticket assignment.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "agentId": {
@@ -3578,14 +5387,16 @@
     "agentId",
     "status"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_agent_workload",
   "description": "Set the maximum concurrent ticket capacity for an agent. Used by routing strategies (LEAST_BUSY, etc.) to balance load.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "agentId": {
@@ -3605,14 +5416,16 @@
     "agentId",
     "workloadCap"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_command_config",
   "description": "Upsert per-command configuration (enabled, staffOnly, role/channel allow/deny lists). Creates the row if missing.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "command": {
@@ -3660,14 +5473,16 @@
    "required": [
     "command"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_customer_vip",
   "description": "Mark or unmark a customer as VIP. Updates all tickets for this user in the guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -3684,14 +5499,16 @@
     "userId",
     "isVip"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_discovery_listing",
   "description": "Update the discovery directory listing for this guild (enabled, slug, description, tags, invite, banner).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "enabled": {
@@ -3722,14 +5539,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_priority",
   "description": "Set the priority of a ticket.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3753,14 +5572,43 @@
     "ticketId",
     "priority"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "set_sales_booking_webhook_secret",
+  "description": "Set the Calendly/Cal.com signing secret (\"\" or null clears it). Write-only.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "signingSecret": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "signingSecret"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_service_hours",
   "description": "Set service/open hours for a panel. Pass a per-day object {mon:[9,17], tue:[9,17], ...} where each value is [openHour, closeHour] in 24h format. Hours can be fractional (e.g. 9.5 = 9:30). Days omitted are treated as closed. Sets scheduleEnabled=true.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -3791,14 +5639,16 @@
     "panelId",
     "hours"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "set_ticket_difficulty",
   "description": "Set the agent difficulty rating for a ticket (1-5).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3816,14 +5666,86 @@
     "ticketId",
     "rating"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "simulate_sales_rules",
+  "description": "Simulate which rules fire, in order, with their messages, for a real lead (leadId) or a fake member; timers play out within horizonMinutes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "leadId": {
+     "description": "Real conversation id",
+     "type": "string"
+    },
+    "useDraft": {
+     "description": "Use the draft config rules",
+     "type": "boolean"
+    },
+    "rules": {
+     "description": "Rules to test instead of the saved ones",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     }
+    },
+    "events": {
+     "description": "Events in time order; default [{event:\"chat.opened\"}]",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "event": {
+        "type": "string"
+       },
+       "data": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       },
+       "atMinutes": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "event"
+      ]
+     }
+    },
+    "horizonMinutes": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 43200
+    },
+    "fake": {
+     "description": "Fake member: { roles, answers, enrichment, stage, score, joinedMinutesAgo, accountAgeDays, replies, ext:{name:count}, timezone, converted, handoffOpen }",
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {}
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "snooze_ticket",
   "description": "Snooze a ticket until a future ISO timestamp. Status is set to SNOOZED.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3846,14 +5768,16 @@
     "ticketId",
     "untilISO"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "split_ticket",
   "description": "Split a ticket — creates a new ticket from the source, optionally moving messages from a given message id onward into the new ticket.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "sourceTicketId": {
@@ -3868,34 +5792,69 @@
    "required": [
     "sourceTicketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "start_custom_bot",
   "description": "Enable the custom (white-label) bot for this guild. Sets customBotEnabled=true and spawns the satellite client. Requires customBotToken to be configured first.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "start_sales_conversation",
+  "description": "Start a sales chat with a member now.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$",
+     "description": "Discord user id of the member"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Extra start options, if any — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "stop_custom_bot",
   "description": "Disable the custom (white-label) bot for this guild. Sets customBotEnabled=false and kills the satellite client.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {},
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "submit_csat_response",
   "description": "Record a CSAT rating (1-5) and optional feedback for a ticket on behalf of the customer.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3920,14 +5879,16 @@
     "ticketId",
     "rating"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "suggest_reply",
   "description": "Generate an AI-suggested next reply for an agent based on the ticket conversation. Returns the suggestion only — does NOT post it to the ticket.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3945,14 +5906,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "summarize_ticket",
   "description": "Generate an AI summary of a ticket conversation. Persists the result to ticket.aiSummary and returns the summary text.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -3965,14 +5928,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "sync_customer_to_crm",
   "description": "Push a single customer/contact record to every enabled CRM integration on this guild.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "customerData": {
@@ -3997,21 +5962,22 @@
       "name",
       "discordId"
      ],
-     "additionalProperties": false,
      "description": "Customer payload"
     }
    },
    "required": [
     "customerData"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "sync_roles_to_agents",
   "description": "Re-evaluate role mappings and create/update Agent records for one user (if userId given) or every member of the guild. Honours auto-assign role mappings.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -4019,14 +5985,16 @@
      "type": "string"
     }
    },
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "sync_ticket_to_crm",
   "description": "Force-sync a single ticket to every enabled CRM integration. Will UPDATE if the ticket already has an externalId, otherwise CREATE.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4039,14 +6007,42 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "test_ai_provider",
+  "description": "Send a tiny test prompt through a provider and report latency or the error.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Configured provider row id (from list_ai_providers), or legacy:openai|legacy:claude|legacy:gemini for test/models"
+    },
+    "model": {
+     "description": "Model to test (default: provider default)",
+     "type": "string",
+     "maxLength": 200
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "test_crm_integration",
   "description": "Test connectivity + auth for a CRM integration. Returns success or error details.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "integrationId": {
@@ -4059,14 +6055,16 @@
    "required": [
     "integrationId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "test_webhook",
   "description": "Fire a test event to a configured webhook and return the HTTP status, response time, and any error.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "webhookId": {
@@ -4079,14 +6077,16 @@
    "required": [
     "webhookId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "toggle_ticket_ai",
   "description": "Toggle the aiPaused flag on a ticket. When paused, the AI will not auto-reply.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4099,14 +6099,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "transfer_ticket",
   "description": "Transfer a ticket to a different agent (reassign).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4124,14 +6126,16 @@
     "ticketId",
     "targetAgentUserId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "translate_text",
   "description": "Translate text to a target language using the guild's configured AI provider. Returns null if the text is already in the target language or translation is unavailable.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "text": {
@@ -4151,14 +6155,16 @@
     "text",
     "targetLang"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "trigger_crm_sync",
   "description": "Push recent tickets from Concierge to the CRM (outbound sync). Returns count of records synced.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "integrationId": {
@@ -4171,14 +6177,16 @@
    "required": [
     "integrationId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "unclaim_ticket",
   "description": "Unclaim a ticket (clear the assigned agent).",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4191,14 +6199,36 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "unlink_sales_identity",
+  "description": "Remove a member's external account link.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "type": "string",
+     "pattern": "^\\d{17,20}$"
+    }
+   },
+   "required": [
+    "userId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "unlock_ticket",
   "description": "Unlock a previously locked ticket. Sets locked=false.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4209,14 +6239,16 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "unsnooze_ticket",
   "description": "Unsnooze a ticket — clears snoozedUntil and sets status to OPEN.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4229,14 +6261,46 @@
    "required": [
     "ticketId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_ai_provider",
+  "description": "Update a connected AI provider. apiKey \"\" clears the key; headers replaces all headers.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Configured provider row id (from list_ai_providers), or legacy:openai|legacy:claude|legacy:gemini for test/models"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Same fields as add_ai_provider except kind, all optional"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_all_panel_messages",
   "description": "Re-render EVERY deployed instance of a panel across all channels (edits each Discord message in place). Different from update_panel_message which only refreshes one. Returns counts of updated/failed.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -4249,14 +6313,16 @@
    "required": [
     "panelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_automation",
   "description": "Update an automation. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4278,14 +6344,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_blacklist_entry",
   "description": "Update reason or expiresAt for a blacklist entry.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "userId": {
@@ -4319,14 +6387,16 @@
    "required": [
     "userId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_button",
   "description": "Update a button config. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "action": {
@@ -4347,14 +6417,16 @@
     "action",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_category",
   "description": "Update a ticket category. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4376,14 +6448,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_customer_note",
   "description": "Update a customer note. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4405,14 +6479,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_follow_up",
   "description": "Update sendAt or message of a pending follow-up. Fails if already sent.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4434,14 +6510,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_guild_branding",
   "description": "Upsert this guild’s branding (embedColor, accentColor, logoUrl, botDisplayName, footerText, thumbnailUrl, avatarUrl, bannerUrl). Pass any subset in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "data": {
@@ -4456,14 +6534,16 @@
    "required": [
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_guild_config",
   "description": "Update server-wide guild configuration (language, AI provider keys, AI channel settings, custom bot, GitHub integration, etc.). Call get_schema with model=\"Guild\" first to see all available fields. Forbidden fields (id, ownerId, timestamps) are filtered out.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "data": {
@@ -4478,14 +6558,16 @@
    "required": [
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_kb_article",
   "description": "Update a knowledge base article. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4507,14 +6589,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_message_template",
   "description": "Update a message template. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4536,14 +6620,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_panel_config",
   "description": "Update any configuration fields on a ticket panel. Pass a partial object with the fields you want to change — all 80+ TicketPanel fields are writable (embed*, routing*, claim*, ai*, dm*, csat*, transcript*, sla*, escalation*, threadName*, etc.). Call get_schema with model=\"TicketPanel\" first to see all available fields. Forbidden fields (id, guildId, timestamps) are filtered out automatically.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -4565,14 +6651,16 @@
     "panelId",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_panel_message",
   "description": "Re-render an already-deployed panel embed in place (edit the existing Discord message). Falls back to a fresh deploy if the panel was never deployed. Use this after editing embed fields without changing the channel.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "panelId": {
@@ -4585,14 +6673,16 @@
    "required": [
     "panelId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_role_mapping",
   "description": "Update a role mapping. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4614,14 +6704,215 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_campaign",
+  "description": "Update an invite campaign.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Campaign fields to change — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_config",
+  "description": "Partially update the live sales config: pass only the fields to change (e.g. {enabled:true}). Same fields/validation as the dashboard; creates a config version.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Config fields to change — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_conversation",
+  "description": "Update a sales conversation's status, offer or follow-up time.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "QUEUED",
+      "ACTIVE",
+      "FOLLOW_UP",
+      "HANDOFF",
+      "CONVERTED",
+      "LOST"
+     ]
+    },
+    "offerId": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "followUpAt": {
+     "description": "ISO time; sets status FOLLOW_UP",
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_media",
+  "description": "Update a sales media item.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Media fields to change — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_offer",
+  "description": "Update a sales offer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Offer fields to change — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "update_sales_trigger",
+  "description": "Update a sales trigger.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "data": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {},
+     "description": "Trigger fields to change — same JSON body as the dashboard API (validated server-side; see the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "id",
+    "data"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_scheduled_response",
   "description": "Update sendAt or content of a pending scheduled response. Fails if already sent.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4643,14 +6934,16 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_skill",
   "description": "Update a skill. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4672,14 +6965,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_tag",
   "description": "Update a ticket tag. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4701,14 +6996,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_team_member",
   "description": "Update a team member’s role.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "memberId": {
@@ -4725,14 +7022,16 @@
    "required": [
     "memberId"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_template",
   "description": "Update a response template. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4754,14 +7053,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_ticket",
   "description": "Update a ticket (status, priority, agentId, categoryId, tags, snoozedUntil, locked, mergedIntoId, splitFromId, closedAt, AI fields). Calls ticketService.updateTicket which handles reopen logic, channel renames, customer access restoration, CRM sync, and audit logs as side effects.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "ticketId": {
@@ -4783,14 +7084,16 @@
     "ticketId",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_ticket_template",
   "description": "Update a ticket template. Pass any subset of fields in `data`.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4812,14 +7115,16 @@
     "id",
     "data"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  },
  {
   "name": "update_webhook",
   "description": "Update a webhook. Only the explicitly listed fields are accepted; everything else is ignored.",
   "inputSchema": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
     "id": {
@@ -4845,7 +7150,23 @@
        "ticket_escalated",
        "ticket_message",
        "csat_received",
-       "agent_status_changed"
+       "agent_status_changed",
+       "sales.lead.created",
+       "sales.lead.slot_captured",
+       "sales.lead.hot",
+       "sales.lead.handoff",
+       "sales.lead.link_clicked",
+       "sales.lead.converted",
+       "sales.lead.lost",
+       "sales.lead.opted_out",
+       "sales.lead.discount_issued",
+       "sales.lead.trial_extended",
+       "sales.lead.call_booked",
+       "sales.lead.enriched",
+       "sales.lead.activation",
+       "sales.lead.payment_failed",
+       "sales.rule.fired",
+       "sales.rule.action"
       ]
      }
     },
@@ -4861,7 +7182,67 @@
    "required": [
     "id"
    ],
-   "additionalProperties": false
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "validate_sales_rules",
+  "description": "Validate a rules array without saving; returns errors or the normalized rules (ids filled in).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     },
+     "description": "Rules (see SalesRule in the OpenAPI spec)"
+    }
+   },
+   "required": [
+    "rules"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "whisper_sales_conversation",
+  "description": "Give the AI a private instruction for its next message in this chat (never shown to the lead). Empty content clears it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Record id"
+    },
+    "content": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "respondNow": {
+     "description": "Hand back to the AI and reply right away",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "content"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
   }
  }
 ]
