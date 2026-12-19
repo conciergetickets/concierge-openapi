@@ -705,6 +705,312 @@
       ]
     },
     {
+      "name": "oauth",
+      "item": [
+        {
+          "name": "Open (or find) the ticket for a conversation on your side: creates a staff channel in Discord. Same externalId + source returns the open ticket (and posts `message` into it)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets/intake",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets",
+                "intake"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"externalId\": \"\",\n  \"source\": \"external\",\n  \"customer\": {\n    \"name\": \"\",\n    \"email\": \"\",\n    \"avatarUrl\": \"\",\n    \"id\": \"\"\n  },\n  \"subject\": \"\",\n  \"message\": \"\",\n  \"panelId\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Open (or find) the ticket for a conversation on your side: creates a staff channel in Discord. Same externalId + source returns the open ticket (and posts `message` into it)"
+          }
+        },
+        {
+          "name": "The customer wrote again on your side: posted into the ticket channel under their name. Staff replies come back as ticket_message webhooks (role AGENT, with externalId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/tickets/:ticketId/customer-messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "tickets",
+                ":ticketId",
+                "customer-messages"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"\",\n  \"authorName\": \"\",\n  \"avatarUrl\": \"\",\n  \"externalMessageId\": \"\",\n  \"idempotencyKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "The customer wrote again on your side: posted into the ticket channel under their name. Staff replies come back as ticket_message webhooks (role AGENT, with externalId)"
+          }
+        },
+        {
+          "name": "List sales chats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "conversations"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "List sales chats"
+          }
+        },
+        {
+          "name": "One sales chat with its messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/conversations/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "conversations",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "One sales chat with its messages"
+          }
+        },
+        {
+          "name": "Reply in a sales chat as staff (pauses the AI)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/conversations/:id/message",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "conversations",
+                ":id",
+                "message"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"\",\n  \"idempotencyKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reply in a sales chat as staff (pauses the AI)"
+          }
+        },
+        {
+          "name": "Hand a sales chat back to the AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/sales/conversations/:id/resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "sales",
+                "conversations",
+                ":id",
+                "resume"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Hand a sales chat back to the AI"
+          }
+        },
+        {
+          "name": "List this server's webhooks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "webhooks"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "description": "List this server's webhooks"
+          }
+        },
+        {
+          "name": "Subscribe a URL to events (ticket_created, ticket_message, ticket_closed, sales.message, …). Deliveries are signed with your secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "webhooks"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"\",\n  \"events\": [],\n  \"secret\": \"\",\n  \"idempotencyKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Subscribe a URL to events (ticket_created, ticket_message, ticket_closed, sales.message, …). Deliveries are signed with your secret"
+          }
+        },
+        {
+          "name": "Remove a webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ext/{{guildId}}/webhooks/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ext",
+                "{{guildId}}",
+                "webhooks",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Remove a webhook"
+          }
+        }
+      ]
+    },
+    {
       "name": "sales",
       "item": [
         {

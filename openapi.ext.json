@@ -33,6 +33,10 @@
       "description": "Knowledge base articles"
     },
     {
+      "name": "oauth",
+      "description": "Third-party OAuth (Salesforce, Google, GitHub)"
+    },
+    {
       "name": "sales",
       "description": "AI sales onboarding: config, offers, triggers, campaigns, conversations, staff tools, experiments, analytics, inbound sales webhooks"
     },
@@ -47,6 +51,10 @@
     {
       "name": "transcripts",
       "description": "Closed-ticket transcripts"
+    },
+    {
+      "name": "webhooks",
+      "description": "Outgoing webhook config + delivery management"
     }
   ],
   "components": {
@@ -1375,6 +1383,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1441,6 +1452,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1498,6 +1512,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       },
@@ -1563,6 +1580,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1621,6 +1641,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -1693,6 +1716,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1751,6 +1777,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1808,6 +1837,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -1851,6 +1883,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -1913,6 +1948,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2003,6 +2041,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2076,6 +2117,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2179,6 +2223,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2258,6 +2305,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2317,6 +2367,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2360,6 +2413,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -2413,6 +2469,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -2485,6 +2544,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       },
@@ -2533,6 +2595,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2576,11 +2641,715 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
           {
             "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/tickets/intake": {
+      "post": {
+        "summary": "Open (or find) the ticket for a conversation on your side: creates a staff channel in Discord. Same externalId + source returns the open ticket (and posts `message` into it)",
+        "tags": [
+          "oauth",
+          "tickets"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "externalId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "e.g. webchat, email (letters, digits, - _)",
+                    "default": "external"
+                  },
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "email": {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      "avatarUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "panelId": {
+                    "type": "string",
+                    "description": "Whose category and support roles to use; default the first panel"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH",
+                      "URGENT"
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "required": [
+                  "externalId",
+                  "customer"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ticket": {
+                      "$ref": "#/components/schemas/Ticket"
+                    },
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "channelId": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/tickets/{ticketId}/customer-messages": {
+      "post": {
+        "summary": "The customer wrote again on your side: posted into the ticket channel under their name. Staff replies come back as ticket_message webhooks (role AGENT, with externalId)",
+        "tags": [
+          "oauth",
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "authorName": {
+                    "type": "string"
+                  },
+                  "avatarUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "externalMessageId": {
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "required": [
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/sales/conversations": {
+      "get": {
+        "summary": "List sales chats",
+        "tags": [
+          "oauth",
+          "sales"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Sales chats"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/sales/conversations/{id}": {
+      "get": {
+        "summary": "One sales chat with its messages",
+        "tags": [
+          "oauth",
+          "sales"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Sales chat"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/sales/conversations/{id}/message": {
+      "post": {
+        "summary": "Reply in a sales chat as staff (pauses the AI)",
+        "tags": [
+          "oauth",
+          "sales"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 1900
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "required": [
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/sales/conversations/{id}/resume": {
+      "post": {
+        "summary": "Hand a sales chat back to the AI",
+        "tags": [
+          "oauth",
+          "sales"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Sales chat"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/webhooks": {
+      "get": {
+        "summary": "List this server's webhooks",
+        "tags": [
+          "oauth",
+          "webhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Webhooks"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Subscribe a URL to events (ticket_created, ticket_message, ticket_closed, sales.message, …). Deliveries are signed with your secret",
+        "tags": [
+          "oauth",
+          "webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "secret": {
+                    "type": "string"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Same key within 7 days (per server and endpoint) returns the first successful result with 200 and duplicate:true instead of acting again. eventId and an Idempotency-Key header are accepted too."
+                  }
+                },
+                "required": [
+                  "url",
+                  "events"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          }
+        ]
+      }
+    },
+    "/api/v1/ext/{guildId}/webhooks/{id}": {
+      "delete": {
+        "summary": "Remove a webhook",
+        "tags": [
+          "oauth",
+          "webhooks"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GuildId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": true,
+                  "description": "ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -2659,6 +3428,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -2753,6 +3525,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -2843,6 +3618,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -2929,6 +3707,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -3012,6 +3793,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [
@@ -3120,6 +3904,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ]
       }
@@ -3201,6 +3988,9 @@
         "security": [
           {
             "ApiKey": []
+          },
+          {
+            "ConciergeOAuth": []
           }
         ],
         "parameters": [

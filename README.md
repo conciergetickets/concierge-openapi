@@ -24,6 +24,10 @@ Machine-readable description of the [Concierge](https://conciergetickets.net) de
 - **REST (API key)**: `Authorization: Bearer conc_...`, paths under `/api/v1/ext/{guildId}/`. Tickets, agents, customers, tags, KB, transcripts, analytics, CSAT.
 - **Tools (MCP key)**: JSON-RPC 2.0 over MCP Streamable HTTP at `POST /api/v1/guilds/{guildId}/mcp`. Full control: every tool in [`TOOLS.md`](TOOLS.md).
 
+## Sign in with Concierge (OAuth)
+
+Let your app connect a user's Concierge account and sync tickets both ways: [docs/oauth-connect.md](docs/oauth-connect.md).
+
 ## Regenerate
 
 ```sh
